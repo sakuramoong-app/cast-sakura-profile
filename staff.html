@@ -394,21 +394,22 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
       <label class="modal-label">源氏名<span style="color:#FF5A7A;margin-left:4px">必須</span></label>
       <input class="modal-input" id="m-name" type="text" placeholder="例：さくら">
     </div>
+    <!-- 2026/11/30 店長：年齢・Pサイズは数字だけ、サイズは T・B・カップ・W・H を別々、状態はえらぶだけ（中身は pfFmtHtml が入れる） -->
     <div class="modal-field">
       <label class="modal-label">年齢</label>
-      <input class="modal-input" id="m-age" type="number" placeholder="例：22" style="max-width:120px">
+      <div class="pffmt" data-id="m-age" data-k="age"></div>
     </div>
     <div class="modal-field">
       <label class="modal-label">サイズ</label>
-      <input class="modal-input" id="m-size" type="text" placeholder="例：T158-B82(D)-W58-H85">
+      <div class="pffmt" data-id="m-size" data-k="size"></div>
     </div>
     <div class="modal-field">
       <label class="modal-label">Pサイズ</label>
-      <input class="modal-input" id="m-psize" type="text" placeholder="例：16cm">
+      <div class="pffmt" data-id="m-psize" data-k="psize"></div>
     </div>
     <div class="modal-field">
       <label class="modal-label">状態（竿/玉）</label>
-      <input class="modal-input" id="m-state" type="text" placeholder="例：あり/あり">
+      <div class="pffmt" data-id="m-state" data-k="state"></div>
     </div>
     <div class="modal-field">
       <label class="modal-label">髪の毛</label>
@@ -505,6 +506,58 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
 
 </div><!-- /main-app -->
 
+<script>
+/* 📐 年齢・サイズ・Pサイズ・状態は、公式HP・媒体の形でしか入れられないように（2026/11/30 店長）
+   年齢・Pサイズ＝数字だけ／サイズ＝T・B・カップ・W・H を別々 →「T158-B82(D)-W58-H85」（id の hidden に入る）／状態＝えらぶだけ */
+const pfFmtFields = ['age', 'size', 'psize', 'state'];
+const PF_STATES = ['あり/あり', 'あり/なし', 'なし/なし'];
+const pfN = s => String(s == null ? '' : s).normalize('NFKC');
+const pfE = s => pfN(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function pfSzParse(s){
+  s = pfN(s).toUpperCase(); const g = re => (s.match(re) || [])[1] || '';
+  return { t: g(/T\s*(\d{2,3})/), b: g(/B\s*(\d{2,3})/), c: g(/B\s*\d{2,3}\s*\(?\s*([A-K])(?![A-Z])/) || g(/([A-K])\s*カップ/), w: g(/W\s*(\d{2,3})/), h: g(/H\s*(\d{2,3})/) };
+}
+function pfSzJoin(id){
+  const v = k => (document.getElementById(id + '-' + k) || {}).value || '';
+  const z = { t: v('t'), b: v('b'), c: v('c'), w: v('w'), h: v('h') };
+  const s = [z.t, z.b, z.w, z.h].every(x => /^\d+$/.test(x)) && z.c ? `T${z.t}-B${z.b}(${z.c})-W${z.w}-H${z.h}` : '';
+  const any = Object.values(z).some(Boolean), hid = document.getElementById(id); if (hid && any) hid.value = s;
+  const pv = document.getElementById(id + '-pv');
+  if (pv) pv.textContent = s ? 'こうのります：' + s : any ? '⚠️ T・B・カップ・W・H をぜんぶ入れてください' : '';
+  return { s, any };
+}
+const PF_IN = 'background:var(--pink-bg);border:1.5px solid var(--border);border-radius:8px;padding:6px 6px;font-size:13px;color:var(--text);font-family:inherit;outline:none;text-align:center';
+function pfFmtHtml(id, k, val){
+  const n = pfN(val);
+  if (k === 'age' || k === 'psize'){
+    const m = n.match(/\d+/), rest = k === 'psize' && m ? n.replace(m[0], '').replace(/cm|センチ/gi, '').replace(/^[\s、,。・]+|[\s、,。・]+$/g, '') : '';
+    return `<input id="${id}" type="number" inputmode="numeric" value="${m ? m[0] : ''}" style="${PF_IN};width:80px"> ${k === 'age' ? '歳' : 'cm'}`
+      + (rest ? `<div style="font-size:11px;color:var(--text-sub)">前の書き方：${pfE(n)}（特徴は内勤連絡やメモへ）</div>` : '');
+  }
+  if (k === 'state'){
+    const sv = n.replace(/\s/g, '');
+    return `<select id="${id}" data-orig="${pfE(n)}" style="${PF_IN};text-align:left"><option value="">えらぶ</option>${PF_STATES.map(v => `<option ${sv === v ? 'selected' : ''}>${v}</option>`).join('')}</select>`
+      + (n && !PF_STATES.includes(sv) ? `<div style="font-size:11px;color:var(--text-sub)">前の書き方：${pfE(n)}</div>` : '');
+  }
+  const z = pfSzParse(n), box = (kk, ph) => `<input id="${id}-${kk}" type="number" inputmode="numeric" value="${z[kk]}" placeholder="${ph}" oninput="pfSzJoin('${id}')" style="${PF_IN};width:54px">`;
+  const s = [z.t, z.b, z.w, z.h].every(Boolean) && z.c ? `T${z.t}-B${z.b}(${z.c})-W${z.w}-H${z.h}` : '';
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:700;font-size:13px">
+      <span style="white-space:nowrap">T${box('t', '158')}</span><span style="white-space:nowrap">B${box('b', '82')}(<select id="${id}-c" onchange="pfSzJoin('${id}')" style="${PF_IN};padding:6px 2px"><option value="">カップ</option>${'ABCDEFGHIJK'.split('').map(c => `<option ${z.c === c ? 'selected' : ''}>${c}</option>`).join('')}</select>)</span>
+      <span style="white-space:nowrap">W${box('w', '58')}</span><span style="white-space:nowrap">H${box('h', '85')}</span></div>
+    <input type="hidden" id="${id}" value="${s || pfE(n)}"><div id="${id}-pv" style="font-size:11px;color:var(--text-sub)">${s ? 'こうのります：' + s : n ? '⚠️ 前の書き方：' + pfE(n) + '（T・B・カップ・W・H をぜんぶ入れてください）' : ''}</div>`;
+}
+// 保存の前に：入っているものが形に合っているか（空はOK）
+function pfFmtCheck(prefix){
+  const v = id => ((document.getElementById(id) || {}).value || '').trim();
+  const age = v(prefix + 'age'), ps = v(prefix + 'psize');
+  if (age && !(/^\d+$/.test(age) && +age >= 18 && +age <= 60)) return '年齢は数字で入れてください（18〜60）';
+  if (ps && !(/^\d+$/.test(ps) && +ps >= 5 && +ps <= 35)) return 'Pサイズは数字で入れてください（例：15）';
+  const sz = pfSzJoin(prefix + 'size'); if (sz.any && !sz.s) return 'サイズは T・B・カップ・W・H をぜんぶ入れてください';
+  { const st = document.getElementById(prefix + 'state'); if (st && !st.value && st.dataset.orig) return '状態（竿/玉）をえらんでください（前の書き方：' + st.dataset.orig + '）'; }
+  return '';
+}
+function pfFmtFill(root){ (root || document).querySelectorAll('.pffmt').forEach(d => { d.innerHTML = pfFmtHtml(d.dataset.id, d.dataset.k, ''); }); }
+</script>
 <script>
 // =========================================================
 //  認証 ★ ポータルからだけ入れる（2026/10 パスワードでのログインは廃止）
@@ -1151,7 +1204,10 @@ function renderAnswerTab(cast) {
             ['hair','⑩ 髪の毛',fHair],
             ['skill','得意技',fSkill],
             ['tabako','タバコ',fTabako],
-          ].map(([id,label,val]) => `
+          ].map(([id,label,val]) => pfFmtFields.includes(id) ? `
+            <div class="info-item">
+              <div class="info-label">${label}</div>${pfFmtHtml('edit-' + id, id, val)}
+            </div>` : `
             <div class="info-item">
               <div class="info-label">${label}</div>
               <input id="edit-${id}" type="text" value="${val||''}" style="
@@ -2980,6 +3036,7 @@ function toggleEdit() {
 function saveEdit() {
   const cast = casts.find(c => c.id === currentCastId);
   if (!cast) return;
+  { const bad = pfFmtCheck('edit-'); if (bad) { showToast('⚠️ ' + bad); return; } }
   const storeKey = currentStoreTab || 'サクラムーン';
   ['name','age','size','psize','personality','hobby','erogenous','charm','state','hair','skill','tabako'].forEach(f => {
     const el = document.getElementById('edit-' + f);
@@ -4723,12 +4780,13 @@ function deleteCast(id) {
 }
 
 
-function openModal() { document.getElementById('modal').classList.add('show'); }
+function openModal() { pfFmtFill(document.getElementById('modal')); document.getElementById('modal').classList.add('show'); }
 function closeModal() { document.getElementById('modal').classList.remove('show'); }
 
 function addManualCast() {
   const name = document.getElementById('m-name').value.trim();
   if (!name) { showToast('源氏名は必須です！'); return; }
+  { const bad = pfFmtCheck('m-'); if (bad) { showToast('⚠️ ' + bad); return; } }
   const newCast = {
     id: Date.now(),
     name, 
