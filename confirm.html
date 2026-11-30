@@ -68,6 +68,9 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--border);border-radiu
 .done{text-align:center;padding:40px 10px;}
 .done .big{font-size:48px;}
 .center{text-align:center;color:var(--text-sub);padding:40px 0;}
+/* 📐 年齢・サイズ・Pサイズ（2026/11/30） */
+input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border);border-radius:10px;padding:8px 6px;background:#FFFBFC;color:var(--text);text-align:center}
+.szrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:700} .szg{display:inline-flex;align-items:center;gap:3px;white-space:nowrap} .szrow input.num{width:58px} .szrow select{padding:8px 4px;width:74px}
 </style>
 </head>
 <body>
@@ -273,6 +276,7 @@ async function load(){
   try{ const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if(d && (!info.submittedAt || (d.savedAt && d.savedAt > Date.parse(info.submittedAt)))) Object.assign(st, d.st); }catch(e){}
   // 前の答え・書きかけで空いているプロフィールの欄は、公式HPの内容でうめる
   FIELDS.forEach(([k]) => { if(!(st.profile[k] || '').trim() && hpProfile[k]) st.profile[k] = hpProfile[k]; });
+  fixProfileForm();
 
   build(); testBar();
   $('loading').style.display = 'none'; $('nav').style.display = ''; $('bar').style.display = '';
@@ -290,6 +294,10 @@ function testBar(){
 function fillTest(){
   const pick = a => a[Math.floor(Math.random() * a.length)];
   FIELDS.forEach(([k]) => { if(!(st.profile[k] || '').trim()) st.profile[k] = 'テスト'; });
+  if(!/^\d+$/.test(st.profile.age)) st.profile.age = '22';
+  if(!/^\d+$/.test(st.profile.psize)) st.profile.psize = '15';
+  if(!STATES.includes(st.profile.state)) st.profile.state = 'あり/あり';
+  if(!st.profile.size || st.profile.size === 'テスト'){ st.sz = { t: '160', b: '82', c: 'C', w: '58', h: '84' }; st.profile.size = szJoin(st.sz); }
   st.intro = { self: { want: 'keep', text: '' }, mgr: { want: 'keep', text: '' } };
   OPTS.forEach(([k]) => { if(!st.options[k]) st.options[k] = pick(choicesOf(k)); });
   if(!st.announce.length) st.announce = ['なし'];
@@ -309,13 +317,57 @@ function fromSaved(d){
 }
 function saveDraft(){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), st })); }catch(e){} }
 
+/* ---------- 📐 年齢・サイズ・Pサイズ・状態は、公式HP・媒体の形に合うように（2026/11/30 店長）
+   年齢・Pサイズ＝数字だけ／サイズ＝T・B・カップ・W・H を別々の欄 →「T158-B82(D)-W58-H85」／状態＝えらぶだけ
+   Pサイズの特徴（太め など）は profile.psizeNote に分ける ---------- */
+const STATES = ['あり/あり', 'あり/なし', 'なし/なし'];
+const CUPS = 'ABCDEFGHIJK'.split('');
+const nfkc = s => String(s == null ? '' : s).normalize('NFKC');
+function szParse(s){
+  s = nfkc(s).toUpperCase();
+  const g = re => (s.match(re) || [])[1] || '';
+  return { t: g(/T\s*(\d{2,3})/), b: g(/B\s*(\d{2,3})/), c: g(/B\s*\d{2,3}\s*\(?\s*([A-K])(?![A-Z])/) || g(/([A-K])\s*カップ/), w: g(/W\s*(\d{2,3})/), h: g(/H\s*(\d{2,3})/) };
+}
+function szJoin(z){ return [z.t, z.b, z.w, z.h].every(x => /^\d+$/.test(x || '')) && z.c ? `T${z.t}-B${z.b}(${z.c})-W${z.w}-H${z.h}` : ''; }
+function fixProfileForm(){
+  const a = nfkc(st.profile.age).match(/\d+/); st.profile.age = a ? a[0] : '';
+  const p = nfkc(st.profile.psize), pm = p.match(/\d+/);
+  if(pm && st.profile.psizeNote == null){ const rest = p.replace(pm[0], '').replace(/cm|センチ/gi, '').replace(/^[\s、,。・]+|[\s、,。・]+$/g, '').trim(); if(rest) st.profile.psizeNote = rest; }
+  st.profile.psize = pm ? pm[0] : '';
+  const sv = nfkc(st.profile.state).replace(/\s/g, ''); st.profile.state = STATES.includes(sv) ? sv : '';
+  if(!st.sz) st.sz = szParse(st.profile.size);
+  st.profile.size = szJoin(st.sz);
+}
+function szSet(k, v){ st.sz[k] = nfkc(v).trim(); st.profile.size = szJoin(st.sz); const el = $('szPrev'); if(el) el.textContent = st.profile.size ? '公式HPにはこうのります：' + st.profile.size : 'T・B・カップ・W・H をぜんぶ入れてください'; saveDraft(); }
+function fieldHtml(k, label){
+  const num = (key, ph) => `<input type="number" inputmode="numeric" class="num" value="${esc(st.profile[key] || '')}" placeholder="${ph}" oninput="st.profile['${key}']=this.value.trim();saveDraft()">`;
+  if(k === 'age') return `<label class="f">${esc(label)}（数字だけ）</label><div id="pf_age">${num('age', '22')} 歳</div>`;
+  if(k === 'psize') return `<label class="f">${esc(label)}（勃起時・数字だけ）</label><div id="pf_psize">${num('psize', '15')} cm</div>
+    <input type="text" maxlength="40" style="margin-top:6px" placeholder="特徴があれば（例：太め・カリが大きい）" value="${esc(st.profile.psizeNote || '')}" oninput="st.profile.psizeNote=this.value;saveDraft()">`;
+  if(k === 'state') return `<label class="f">${esc(label)}</label><div class="seg" id="pf_state">${STATES.map((v, i) => `<input type="radio" name="pfst" id="pfst${i}" ${st.profile.state === v ? 'checked' : ''} onchange="st.profile.state='${v}';saveDraft()"><label for="pfst${i}" style="font-size:14px">${v.replace('/', ' / ')}</label>`).join('')}</div>`;
+  if(k === 'size'){
+    const z = st.sz || {}, box = (key, ph) => `<input type="number" inputmode="numeric" class="num sz" value="${esc(z[key] || '')}" placeholder="${ph}" oninput="szSet('${key}',this.value)">`;
+    return `<label class="f">${esc(label)}</label><div class="szrow" id="pf_size"><span class="szg">T${box('t', '158')}</span><span class="szg">B${box('b', '82')}(<select onchange="szSet('c',this.value)"><option value="">カップ</option>${CUPS.map(c => `<option ${z.c === c ? 'selected' : ''}>${c}</option>`).join('')}</select>)</span>
+      <span class="szg">W${box('w', '58')}</span><span class="szg">H${box('h', '85')}</span></div><div class="hint" id="szPrev">${st.profile.size ? '公式HPにはこうのります：' + esc(st.profile.size) : 'T・B・カップ・W・H をぜんぶ入れてください'}</div>`;
+  }
+  return `<label class="f">${esc(label)}</label>
+    <input type="text" maxlength="200" value="${esc(st.profile[k] || '')}" oninput="st.profile['${k}']=this.value;saveDraft()">`;
+}
+function checkProfileForm(){
+  const n = (v, lo, hi) => /^\d+$/.test(String(v || '')) && Number(v) >= lo && Number(v) <= hi;
+  if(!n(st.profile.age, 18, 60)) return { msg: '年齢を数字で入れてください（例：22）', el: $('pf_age') };
+  if(!st.profile.size) return { msg: 'サイズの T・B・カップ・W・H をぜんぶ数字で入れてください', el: $('pf_size') };
+  if(!n(st.profile.psize, 5, 35)) return { msg: 'Pサイズを数字で入れてください（例：15）', el: $('pf_psize') };
+  if(!STATES.includes(st.profile.state)) return { msg: '状態（竿/玉）をえらんでください', el: $('pf_state') };
+  return null;
+}
+
 /* ---------- 画面を組み立てる ---------- */
 function build(){
   const hp = info.hp;
   $('profHp').innerHTML = hp ? `<div class="hpnote">公式HPの内容から入れています（<a href="${esc(hp.url)}" target="_blank" rel="noopener">公式HPを見る</a>）</div>`
                              : `<div class="hpnote">公式HPの内容が見つからなかったので、空欄になっています。わかるところを入れてください。</div>`;
-  $('profFields').innerHTML = FIELDS.map(([k, label]) => `<label class="f">${esc(label)}</label>
-    <input type="text" maxlength="200" value="${esc(st.profile[k] || '')}" oninput="st.profile['${k}']=this.value;saveDraft()">`).join('');
+  $('profFields').innerHTML = FIELDS.map(([k, label]) => fieldHtml(k, label)).join('');
 
   if(!st.intro || !st.intro.self) st.intro = { self: { want: '', text: '' }, mgr: { want: '', text: '' } };
   $('intro').innerHTML = INTRO.map(x => {
@@ -406,6 +458,7 @@ function nextStep(){
 }
 function check(n){
   if(n === 1){
+    { const r = checkProfileForm(); if(r) return r; }
     for(const x of INTRO){
       const s = st.intro[x.k];
       if(!s.want) return { msg: x.title.replace(/^\S+\s/, '') + '：「このままでOK」か「変えたい」を選んでください', el: $('in_' + x.k) };
@@ -457,7 +510,7 @@ function payload(){
 function summaryText(){
   const p = payload();
   const lines = ['【プロフィール】'];
-  FIELDS.forEach(([k, l]) => lines.push(l.replace(/（.*$/, '') + '：' + (p.profile[k] || '')));
+  FIELDS.forEach(([k, l]) => lines.push(l.replace(/（.*$/, '') + '：' + (p.profile[k] || '') + (k === 'psize' && (p.profile.psizeNote || '').trim() ? '（特徴：' + p.profile.psizeNote.trim() + '）' : '')));
   INTRO.forEach(x => { const s = p.introChange[x.k]; lines.push('', '【' + x.title.replace(/^\S+\s/, '') + '】', s.want === 'change' ? '変えたい：' + s.text : 'このままでOK'); });
   lines.push('', '【オプション】');
   OPTS.forEach(([k]) => lines.push(k + '：' + p.options[k] + (OPT_CHOICES[k] && OPT_CHOICES[k][p.options[k]] ? '（' + OPT_CHOICES[k][p.options[k]] + '）' : '') + (p.optMemo[k] ? '　' + p.optMemo[k] : '')));

@@ -343,6 +343,11 @@ body::before{
 /* scrollbar */
 ::-webkit-scrollbar{width:4px;}
 ::-webkit-scrollbar-thumb{background:var(--pink-mid);border-radius:2px;}
+/* 📐 サイズを別々の欄に（2026/11/30） */
+.szrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:700} .szg{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.szrow .sz{width:64px;max-width:64px;padding-left:8px;padding-right:4px;text-align:center}
+.szrow select.sz{width:78px;max-width:78px}
+.szprev{font-size:12.5px;color:var(--text-sub);margin-top:4px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.PROF_DB_ROLE='cast';</script>
@@ -399,16 +404,26 @@ body::before{
     <div class="card">
       <div class="card-title">📐 サイズ</div>
       <div class="note-box">
-        <strong>記入例：</strong>T175-B79(A)-W61-H83<br>
-        Pサイズは特徴（太め・細め）があればぜひ書いてください！
+        数字だけ入れてください（公式HP・媒体にそのままのります）。<br>
+        Pサイズは特徴（太め・細め）があれば、下の「特徴」にぜひ書いてください！
       </div>
+      <!-- 2026/11/30 店長：公式HP・媒体の形に合うように、T・B・カップ・W・H を別々の欄に（数字だけ）。f-size には「T158-B82(D)-W58-H85」の形で入る -->
       <div class="field">
         <label class="field-label">T・B(カップ)・W・H<span class="req">必須</span></label>
-        <input class="field-input" id="f-size" type="text" placeholder="例：T158-B82(D)-W58-H85">
+        <div class="szrow">
+          <span class="szg">T<input class="field-input sz" id="sz-t" type="number" inputmode="numeric" min="130" max="200" placeholder="158" oninput="szCompose()"></span>
+          <span class="szg">B<input class="field-input sz" id="sz-b" type="number" inputmode="numeric" min="50" max="150" placeholder="82" oninput="szCompose()">
+          (<select class="field-input sz" id="sz-cup" onchange="szCompose()"><option value="">カップ</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option><option>K</option></select>)</span>
+          <span class="szg">W<input class="field-input sz" id="sz-w" type="number" inputmode="numeric" min="40" max="120" placeholder="58" oninput="szCompose()"></span>
+          <span class="szg">H<input class="field-input sz" id="sz-h" type="number" inputmode="numeric" min="50" max="150" placeholder="85" oninput="szCompose()"></span>
+        </div>
+        <input id="f-size" type="hidden">
+        <div class="szprev" id="sz-prev"></div>
       </div>
       <div class="field">
-        <label class="field-label">Pサイズ（勃起時）・特徴があれば<span class="req">必須</span></label>
-        <input class="field-input" id="f-psize" type="text" placeholder="例：15、太め　など"><span style="font-size:13px;color:var(--text-sub);margin-left:6px">cm</span>
+        <label class="field-label">Pサイズ（勃起時）<span class="req">必須</span></label>
+        <input class="field-input" id="f-psize" type="number" inputmode="numeric" min="5" max="35" placeholder="例：15" style="max-width:110px"><span style="font-size:13px;color:var(--text-sub);margin-left:6px">cm</span>
+        <input class="field-input" id="f-psize-note" type="text" maxlength="40" placeholder="特徴があれば（例：太め・カリが大きい）" style="margin-top:6px">
       </div>
       <div class="field">
         <label class="field-label">状態（竿 / 玉）<span class="req">必須</span></label>
@@ -897,6 +912,16 @@ function goStep(n) {
 // =========================================================
 //  バリデーション
 // =========================================================
+// 📐 T・B・カップ・W・H → 「T158-B82(D)-W58-H85」（公式HP・媒体の形）。そろっていないときは空 2026/11/30
+function szCompose() {
+  const v = id => document.getElementById(id).value.trim();
+  const t = v('sz-t'), b = v('sz-b'), c = v('sz-cup'), w = v('sz-w'), h = v('sz-h');
+  const all = [t, b, w, h].every(x => /^\d+$/.test(x)) && c;
+  const s = all ? `T${t}-B${b}(${c})-W${w}-H${h}` : '';
+  document.getElementById('f-size').value = s;
+  document.getElementById('sz-prev').textContent = s ? '公式HPにはこうのります：' + s : '';
+  return s;
+}
 function validateAndGo(next) {
   const cur = next - 1;
   let ok = true;
@@ -927,6 +952,13 @@ function validateAndGo(next) {
     radios.forEach(r => {
       if (![...document.querySelectorAll(`input[name="${r.name}"]`)].some(el=>el.checked)) ok = false;
     });
+    // 年齢・サイズ・Pサイズは数字だけ（公式HP・媒体の形）2026/11/30
+    const numBad = (id, lo, hi) => { const el = document.getElementById(id), v = el.value.trim(), n = Number(v);
+      const bad = !/^\d+$/.test(v) || n < lo || n > hi; el.classList.toggle('invalid', bad); return bad; };
+    if (numBad('f-age', 18, 60)) ok = false;
+    if (numBad('f-psize', 5, 35)) ok = false;
+    [['sz-t',130,200],['sz-b',50,150],['sz-w',40,120],['sz-h',50,150]].forEach(([id, lo, hi]) => { if (numBad(id, lo, hi)) ok = false; });
+    { const c = document.getElementById('sz-cup'); c.classList.toggle('invalid', !c.value); if (!c.value) ok = false; }
     showErr('err-1', !ok);
   }
 
@@ -1022,7 +1054,7 @@ function buildPreview() {
 源氏名：${name}
 年齢：${age}歳
 サイズ：${size}
-Pサイズ：${psize}
+Pサイズ：${psize}${document.getElementById('f-psize-note').value.trim() ? '（特徴：' + document.getElementById('f-psize-note').value.trim() + '）' : ''}
 状態（竿/玉）：${state}
 髪の毛：${hair}
 性格：${personality}
@@ -1098,7 +1130,8 @@ async function submitForm() {
     skill:       document.getElementById('f-skill').value,
     comment:     document.getElementById('f-comment').value,
     vibes,
-    internal:    document.getElementById('f-internal').value,
+    // 2026/11/30：Pサイズの特徴（太め など）は、Pサイズの欄（数字だけ）ではなく内勤連絡に足す
+    internal:    [document.getElementById('f-internal').value.trim(), document.getElementById('f-psize-note').value.trim() ? 'Pサイズの特徴：' + document.getElementById('f-psize-note').value.trim() : ''].filter(Boolean).join('\n'),
     options:     optionsNamed,
     optMemo:     optMemoNamed,
     personalityType:    pqResult.typeCode,
