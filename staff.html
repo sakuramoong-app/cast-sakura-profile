@@ -527,9 +527,19 @@ function pfSzJoin(id){
   return { s, any };
 }
 const PF_IN = 'background:var(--pink-bg);border:1.5px solid var(--border);border-radius:8px;padding:6px 6px;font-size:13px;color:var(--text);font-family:inherit;outline:none;text-align:center';
+const pfPsText = (n, note) => { n = String(n || '').trim(); note = String(note || '').trim(); return n ? n + 'cm' + (note ? ' ' + note : '') : note; };
+function pfPsJoin(id){ const h = document.getElementById(id); if (h) h.value = pfPsText((document.getElementById(id + '-n') || {}).value, (document.getElementById(id + '-note') || {}).value); }
 function pfFmtHtml(id, k, val){
   const n = pfN(val);
-  if (k === 'age' || k === 'psize'){
+  // 12/1 店長：Pサイズは「数字＋特徴（自由文）」→ 保存は「20cm ピサの斜塔」（公式HPの書き方）
+  if (k === 'psize'){
+    const s = n.trim(), m = s.match(/\d+(?:\.\d)?/);
+    const note = m ? s.replace(m[0], '').replace(/^\s*(cm|センチ)/i, '').replace(/^[\s、,。・]+|[\s、,。・]+$/g, '').trim() : s;
+    return `<div style="display:flex;align-items:center;gap:6px"><input id="${id}-n" type="number" inputmode="numeric" value="${m ? m[0] : ''}" oninput="pfPsJoin('${id}')" style="${PF_IN};width:70px;flex:none">cm`
+      + `<input id="${id}-note" type="text" maxlength="40" value="${pfE(note)}" placeholder="特徴（例：太め）" oninput="pfPsJoin('${id}')" style="${PF_IN};text-align:left;flex:1;min-width:0"></div>`
+      + `<input type="hidden" id="${id}" value="${pfE(pfPsText(m ? m[0] : '', note))}">`;
+  }
+  if (k === 'age'){
     const m = n.match(/\d+/), rest = k === 'psize' && m ? n.replace(m[0], '').replace(/cm|センチ/gi, '').replace(/^[\s、,。・]+|[\s、,。・]+$/g, '') : '';
     return `<input id="${id}" type="number" inputmode="numeric" value="${m ? m[0] : ''}" style="${PF_IN};width:80px"> ${k === 'age' ? '歳' : 'cm'}`
       + (rest ? `<div style="font-size:11px;color:var(--text-sub)">前の書き方：${pfE(n)}（特徴は内勤連絡やメモへ）</div>` : '');
@@ -549,7 +559,7 @@ function pfFmtHtml(id, k, val){
 // 保存の前に：入っているものが形に合っているか（空はOK）
 function pfFmtCheck(prefix){
   const v = id => ((document.getElementById(id) || {}).value || '').trim();
-  const age = v(prefix + 'age'), ps = v(prefix + 'psize');
+  const age = v(prefix + 'age'), ps = document.getElementById(prefix + 'psize-n') ? v(prefix + 'psize-n') : v(prefix + 'psize');
   if (age && !(/^\d+$/.test(age) && +age >= 18 && +age <= 60)) return '年齢は数字で入れてください（18〜60）';
   if (ps && !(/^\d+$/.test(ps) && +ps >= 5 && +ps <= 35)) return 'Pサイズは数字で入れてください（例：15）';
   const sz = pfSzJoin(prefix + 'size'); if (sz.any && !sz.s) return 'サイズは T・B・カップ・W・H をぜんぶ入れてください';

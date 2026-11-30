@@ -422,8 +422,9 @@ body::before{
       </div>
       <div class="field">
         <label class="field-label">Pサイズ（勃起時）<span class="req">必須</span></label>
-        <input class="field-input" id="f-psize" type="number" inputmode="numeric" min="5" max="35" placeholder="例：15" style="max-width:110px"><span style="font-size:13px;color:var(--text-sub);margin-left:6px">cm</span>
-        <input class="field-input" id="f-psize-note" type="text" maxlength="40" placeholder="特徴があれば（例：太め・カリが大きい）" style="margin-top:6px">
+        <div style="display:flex;align-items:center;gap:6px">
+        <input class="field-input" id="f-psize" type="number" inputmode="numeric" min="5" max="35" placeholder="例：15" style="max-width:90px;flex:none"><span style="font-size:13px;color:var(--text-sub);white-space:nowrap">cm</span>
+        <input class="field-input" id="f-psize-note" type="text" maxlength="40" placeholder="特徴（例：太め）" style="flex:1;min-width:0"></div>
       </div>
       <div class="field">
         <label class="field-label">状態（竿 / 玉）<span class="req">必須</span></label>
@@ -1119,7 +1120,8 @@ async function submitForm() {
     name,
     age:         parseInt(document.getElementById('f-age').value)         || 0,
     size:        document.getElementById('f-size').value,
-    psize:       document.getElementById('f-psize').value,
+    // 2026/12/1：Pサイズは「15cm 太め」（数字＋特徴）で入れる（公式HPの書き方。媒体は数字だけを読む）
+    psize:       (() => { const n = document.getElementById('f-psize').value.trim(), t = document.getElementById('f-psize-note').value.trim(); return n ? n + 'cm' + (t ? ' ' + t : '') : t; })(),
     state,
     hair,
     personality: document.getElementById('f-personality').value,
@@ -1130,8 +1132,7 @@ async function submitForm() {
     skill:       document.getElementById('f-skill').value,
     comment:     document.getElementById('f-comment').value,
     vibes,
-    // 2026/11/30：Pサイズの特徴（太め など）は、Pサイズの欄（数字だけ）ではなく内勤連絡に足す
-    internal:    [document.getElementById('f-internal').value.trim(), document.getElementById('f-psize-note').value.trim() ? 'Pサイズの特徴：' + document.getElementById('f-psize-note').value.trim() : ''].filter(Boolean).join('\n'),
+    internal:    document.getElementById('f-internal').value.trim(),
     options:     optionsNamed,
     optMemo:     optMemoNamed,
     personalityType:    pqResult.typeCode,

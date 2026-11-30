@@ -272,6 +272,8 @@ async function load(){
   FIELDS.forEach(([k]) => { st.profile[k] = (hp.fields && hp.fields[k]) || ''; });
   OPTS.forEach(([k, hk]) => { const v = hp.options ? (hp.options[k] || (hk && hp.options[hk]) || '') : ''; st.options[k] = (!OPT_CHOICES[k] && choicesOf(k).includes(v)) ? v : ''; });   // 女装・外国人は意味が新しいので、公式HPからは入れない
   const hpProfile = Object.assign({}, st.profile);
+  // 12/1 店長：まだ照合していない答えがなければ、台帳（キャストプロフ）の今の中身を入れて開く
+  if(!info.last && info.prof) profIn(info.prof);
   if(info.last) Object.assign(st, fromSaved(info.last));
   try{ const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if(d && (!info.submittedAt || (d.savedAt && d.savedAt > Date.parse(info.submittedAt)))) Object.assign(st, d.st); }catch(e){}
   // 前の答え・書きかけで空いているプロフィールの欄は、公式HPの内容でうめる
@@ -306,6 +308,18 @@ function fillTest(){
   saveDraft(); build(); go(STEPS);
 }
 function fatal(m){ $('loading').style.display = 'none'; const f = $('fatal'); f.style.display = ''; f.textContent = m; }
+// 台帳（キャストプロフ）の今の中身 → フォーム（在籍のお店のプロフ → なければサクラムーン／前からの欄）
+function profIn(pr){
+  const top = pr.top || {}, ss = pr.stores || {}, keys = Object.keys(ss);
+  const nk = s => String(s || '').normalize('NFKC').replace(/\s/g, '');
+  const lab = (info.stores || []).map(nk);
+  const key = keys.find(k => lab.some(l => l && (l.includes(nk(k)) || nk(k).includes(l)))) || (keys.includes('サクラムーン') ? 'サクラムーン' : '');
+  const sp = ss[key] || {}, useTop = !key || key === 'サクラムーン';
+  const get = f => { const v = sp[f]; if(v != null && v !== '' && !(typeof v === 'object' && !Object.keys(v).length)) return v; return useTop ? top[f] : undefined; };
+  FIELDS.forEach(([k]) => { const v = get(k); if(v != null && String(v).trim()) st.profile[k] = String(v); });
+  const op = get('options') || {}, om = get('optMemo') || {};
+  OPTS.forEach(([k]) => { const v = op[k]; if(v && choicesOf(k).includes(v)) st.options[k] = v; if(om[k]) st.optMemo[k] = om[k]; });
+}
 function fromSaved(d){
   const pq = {};
   ((d.personalityAnswers && d.personalityAnswers.list) || []).forEach(a => { if(a.choice) pq[a.n] = { choice: a.choice, text: a.text || '' }; });
@@ -342,8 +356,9 @@ function szSet(k, v){ st.sz[k] = nfkc(v).trim(); st.profile.size = szJoin(st.sz)
 function fieldHtml(k, label){
   const num = (key, ph) => `<input type="number" inputmode="numeric" class="num" value="${esc(st.profile[key] || '')}" placeholder="${ph}" oninput="st.profile['${key}']=this.value.trim();saveDraft()">`;
   if(k === 'age') return `<label class="f">${esc(label)}（数字だけ）</label><div id="pf_age">${num('age', '22')} 歳</div>`;
-  if(k === 'psize') return `<label class="f">${esc(label)}（勃起時・数字だけ）</label><div id="pf_psize">${num('psize', '15')} cm</div>
-    <input type="text" maxlength="40" style="margin-top:6px" placeholder="特徴があれば（例：太め・カリが大きい）" value="${esc(st.profile.psizeNote || '')}" oninput="st.profile.psizeNote=this.value;saveDraft()">`;
+  if(k === 'psize') return `<label class="f">${esc(label)}（勃起時）</label><div id="pf_psize" style="display:flex;align-items:center;gap:6px">${num('psize', '15')}<span style="white-space:nowrap">cm</span>
+    <input type="text" maxlength="40" style="flex:1;min-width:0" placeholder="特徴（例：太め）" value="${esc(st.profile.psizeNote || '')}" oninput="st.profile.psizeNote=this.value;saveDraft()"></div>
+    <div class="hint">公式HPには「15cm 太め」のようにのります</div>`;
   if(k === 'state') return `<label class="f">${esc(label)}</label><div class="seg" id="pf_state">${STATES.map((v, i) => `<input type="radio" name="pfst" id="pfst${i}" ${st.profile.state === v ? 'checked' : ''} onchange="st.profile.state='${v}';saveDraft()"><label for="pfst${i}" style="font-size:14px">${v.replace('/', ' / ')}</label>`).join('')}</div>`;
   if(k === 'size'){
     const z = st.sz || {}, box = (key, ph) => `<input type="number" inputmode="numeric" class="num sz" value="${esc(z[key] || '')}" placeholder="${ph}" oninput="szSet('${key}',this.value)">`;
