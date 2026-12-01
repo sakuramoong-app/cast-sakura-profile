@@ -335,12 +335,12 @@ function saveDraft(){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({ save
    年齢・Pサイズ＝数字だけ／サイズ＝T・B・カップ・W・H を別々の欄 →「T158-B82(D)-W58-H85」／状態＝えらぶだけ
    Pサイズの特徴（太め など）は profile.psizeNote に分ける ---------- */
 const STATES = ['あり/あり', 'あり/なし', 'なし/なし'];
-const CUPS = 'ABCDEFGHIJK'.split('');
+const CUPS = 'ABCDEFGHIJKL'.split('');
 const nfkc = s => String(s == null ? '' : s).normalize('NFKC');
 function szParse(s){
   s = nfkc(s).toUpperCase();
   const g = re => (s.match(re) || [])[1] || '';
-  return { t: g(/T\s*(\d{2,3})/), b: g(/B\s*(\d{2,3})/), c: g(/B\s*\d{2,3}\s*\(?\s*([A-K])(?![A-Z])/) || g(/([A-K])\s*カップ/), w: g(/W\s*(\d{2,3})/), h: g(/H\s*(\d{2,3})/) };
+  return { t: g(/T\s*(\d{2,3})/), b: g(/B\s*(\d{2,3})/), c: g(/B\s*\d{2,3}\s*\(?\s*([A-L])(?![A-Z])/) || g(/([A-L])\s*カップ/), w: g(/W\s*(\d{2,3})/), h: g(/H\s*(\d{2,3})/) };
 }
 function szJoin(z){ return [z.t, z.b, z.w, z.h].every(x => /^\d+$/.test(x || '')) && z.c ? `T${z.t}-B${z.b}(${z.c})-W${z.w}-H${z.h}` : ''; }
 function fixProfileForm(){
