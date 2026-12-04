@@ -99,7 +99,7 @@ input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border
   <!-- 1：プロフィール -->
   <div class="step" id="s1">
     <div class="card">
-      <div class="tag">STEP 1 / 5</div>
+      <div class="tag">STEP 1 / 6</div>
       <h2>プロフィール</h2>
       <div class="desc">今の公式HPの内容が入っています。<b>合っていればそのままでOK</b>。変わったところだけ直してください。</div>
       <div id="profHp"></div>
@@ -108,10 +108,23 @@ input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border
     </div>
   </div>
 
-  <!-- 2：オプション -->
+  <!-- 2：女の子からの一言（12/4 店長：公式HP・媒体ともこの形にそろえる） -->
   <div class="step" id="s2">
     <div class="card">
-      <div class="tag">STEP 2 / 5</div>
+      <div class="tag">STEP 2 / 6</div>
+      <h2>💬 女の子からの一言（新しい形）</h2>
+      <div class="desc">公式HP・各媒体の「女の子からの一言」を、この形にそろえます。<br>それぞれの欄に書いてください。<b>「※なければ空欄」の欄は書かなくてもOK</b>です。</div>
+      <div id="hkRef"></div>
+      <div id="hkFields"></div>
+      <label class="f">👀 公式HPにはこうのります</label>
+      <div class="sum" id="hkPrev"></div>
+    </div>
+  </div>
+
+  <!-- 3：オプション -->
+  <div class="step" id="s3">
+    <div class="card">
+      <div class="tag">STEP 3 / 6</div>
       <h2>オプション（できること）</h2>
       <div class="desc">今の公式HPの内容が入っています。変えたいところだけ直してください。</div>
       <div class="legend">◎ 得意・大歓迎　○ できる　△ 条件つき・内容による　× できない<br>
@@ -126,9 +139,9 @@ input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border
   </div>
 
   <!-- 3：受付へのお願い -->
-  <div class="step" id="s3">
+  <div class="step" id="s4">
     <div class="card">
-      <div class="tag">STEP 3 / 5</div>
+      <div class="tag">STEP 4 / 6</div>
       <h2>受付へのお願い</h2>
       <div class="desc">内勤にもう伝えてあることも、<b>ご自身の言葉で</b>書いてください。<br>特別強調して、受付時にこちらから確認・案内をしてほしいことをご記入ください。<br>なければ「なし」でOKです。</div>
 
@@ -138,7 +151,7 @@ input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border
       <div class="rowadd"><input type="text" id="announceNew" maxlength="200" placeholder="書いて「足す」を押す（なければ「なし」）">
         <button class="btn btn-g btn-s" type="button" onclick="addAnnounce()">足す</button></div>
 
-      <label class="f">⏱ 予約と予約の間（インターバル） <span style="color:var(--error)">＊</span></label>
+      <label class="f">⏱ 予約と予約の間（インターバル）</label>
       <select id="interval">
         <option value="">選んでください</option>
         <option value="0">なし（続けてOK）</option>
@@ -146,7 +159,7 @@ input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border
         <option value="30">30分</option><option value="45">45分</option><option value="60">60分</option><option value="90">90分</option>
       </select>
 
-      <label class="f">⌛ 長いコースは何分まで受けられますか？ <span style="color:var(--error)">＊</span></label>
+      <label class="f">⌛ 長いコースは何分まで受けられますか？</label>
       <select id="longMax">
         <option value="">選んでください</option>
         <option value="0">何分でもOK（上限なし）</option>
@@ -165,15 +178,15 @@ input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border
       <label class="f">🏨 ホテルの希望（NG・苦手・好きなホテル）</label>
       <textarea id="hotel" maxlength="1000" placeholder="例：○○ホテルはハウスダストがつらいのでNG／△△ホテルはお部屋がきれいで好き"></textarea>
 
-      <label class="f">📝 電話受付外でのご要望 <span style="color:var(--error)">＊</span></label>
+      <label class="f">📝 電話受付外でのご要望</label>
       <textarea id="notes" maxlength="2000" placeholder="例：在室確認をしてほしいなど受付外でのご要望（なければ「なし」）"></textarea>
     </div>
   </div>
 
   <!-- 4：性格タイプ -->
-  <div class="step" id="s4">
+  <div class="step" id="s5">
     <div class="card">
-      <div class="tag">STEP 4 / 5</div>
+      <div class="tag">STEP 5 / 6</div>
       <h2>かんたん性格タイプチェック</h2>
       <div class="desc">あまり深く考えすぎず、「どちらかといえば自然に近い」と思う方を選んでください。<br>A・Bのどちらにも当てはまらない場合や、別の考え方をする場合は、Cに自由入力してください。</div>
       <div class="hint"><span id="pqCount">0</span> / <span id="pqTotal"></span> 問 回答済み</div>
@@ -182,9 +195,9 @@ input.num{width:80px;font:inherit;font-size:16px;border:1.5px solid var(--border
   </div>
 
   <!-- 5：確認して送る -->
-  <div class="step" id="s5">
+  <div class="step" id="s6">
     <div class="card">
-      <div class="tag">STEP 5 / 5</div>
+      <div class="tag">STEP 6 / 6</div>
       <h2>確認して送る</h2>
       <div class="desc">内容を確認して「送る」を押してください。</div>
       <div class="sum" id="summary"></div>
@@ -245,7 +258,7 @@ const OPT_CHOICES = {
   '女装レズコース':       { '◎': 'OK', '×': 'NG' },
 };
 const choicesOf = k => OPT_CHOICES[k] ? Object.keys(OPT_CHOICES[k]) : ['◎','○','△','×'];
-const STEPS = 5;
+const STEPS = 6;
 let cur = 0, info = null;
 // 紹介文：self＝自己紹介文（本人から一言）／mgr＝店長紹介文。want：'' 未選択・'keep' このままでOK・'change' 変えたい
 const INTRO = [
@@ -254,7 +267,24 @@ const INTRO = [
   { k: 'mgr', hp: 'mgrComment', title: '📝 店長紹介文（店長から一言）', ask: 'こういう内容で書いてほしい、という希望を書いてください（単語・入れてほしいフレーズなどでOK）',
     ph: '例：「癒し系」「笑顔」を入れてほしい／趣味のゲームの話を入れてほしい／最新のSNSフォロワー数に直してほしい' },
 ];
-let st = { profile: {}, intro: { self: { want: '', text: '' }, mgr: { want: '', text: '' } }, options: {}, optMemo: {}, popts: [], announce: [], interval: '', longMax: '', longOver: '', hotel: '', notes: '', pq: {} };
+// 💬 女の子からの一言（12/4 店長：公式HP・媒体ともこの形）。req＝書かないと進めない／ほかは「※なければ空欄」
+const HK = [
+  { k: 'profile', t: '📝マイプロフィール', hint: '自己紹介でも、自分の系統やアピールポイント、性格等\n箇条書きでもＯＫ', req: true },
+  { k: 'play', t: '💓プレイで得意な事', hint: '自分が得意とする、よく喜ばれるプレイ\n※なければ空欄' },
+  { k: 'faq', t: '👂よく聞かれる事', hint: 'よく聞かれる又はお客さんに事前に知っておいてほしい事\n※なければ空欄' },
+  { k: 'love', t: '🫰💕LOVE', hint: '趣味とか、好きな食べ物飲み物、好きなオプションとか好きな物や事', req: true },
+  { k: 'hotel', t: '🏩好きなホテル', hint: '※なければ空欄', areas: [['ikebukuro', '🚃池袋'], ['uguisudani', '🚃鶯谷'], ['gotanda', '🚃五反田']] },
+];
+// 書いた欄だけで一言の文章をつくる（空の「なければ空欄」の欄は見出しごと出さない）
+function hkText(h){
+  h = h || {}; const v = k => String(h[k] || '').trim(), out = [];
+  HK.forEach(x => {
+    if(x.areas){ const ls = x.areas.filter(([k]) => v(k)).map(([k, l]) => l + '・・・' + v(k)); if(ls.length) out.push(x.t + '\n\n' + ls.join('\n\n')); }
+    else if(v(x.k)) out.push(x.t + '\n' + v(x.k));
+  });
+  return out.join('\n\n');
+}
+let st = { profile: {}, hk: {}, intro: { self: { want: '', text: '' }, mgr: { want: '', text: '' } }, options: {}, optMemo: {}, popts: [], announce: [], interval: '', longMax: '', longOver: '', hotel: '', notes: '', pq: {} };
 
 /* ---------- 読みこみ ---------- */
 async function load(){
@@ -301,6 +331,7 @@ function fillTest(){
   if(!STATES.includes(st.profile.state)) st.profile.state = 'あり/あり';
   if(!st.profile.size || st.profile.size === 'テスト'){ st.sz = { t: '160', b: '82', c: 'C', w: '58', h: '84' }; st.profile.size = szJoin(st.sz); }
   st.intro = { self: { want: 'keep', text: '' }, mgr: { want: 'keep', text: '' } };
+  if(!(st.hk.profile || '').trim()) st.hk = Object.assign({}, st.hk, { profile: 'テスト（マイプロフィール）', love: 'テスト（LOVE）', ikebukuro: 'テストホテル' });
   OPTS.forEach(([k]) => { if(!st.options[k]) st.options[k] = pick(choicesOf(k)); });
   if(!st.announce.length) st.announce = ['なし'];
   st.interval = st.interval || '0'; st.longMax = st.longMax || '0'; st.notes = st.notes || 'なし';
@@ -323,7 +354,8 @@ function profIn(pr){
 function fromSaved(d){
   const pq = {};
   ((d.personalityAnswers && d.personalityAnswers.list) || []).forEach(a => { if(a.choice) pq[a.n] = { choice: a.choice, text: a.text || '' }; });
-  return { profile: d.profile || {}, intro: d.introChange || { self: { want: '', text: '' }, mgr: { want: '', text: '' } },
+  const hk = Object.assign({}, d.hitokoto || {}); delete hk.text;
+  return { profile: d.profile || {}, hk, intro: d.introChange || { self: { want: '', text: '' }, mgr: { want: '', text: '' } },
            options: d.options || {}, optMemo: d.optMemo || {},
            popts: d.personalOptions || [], announce: d.mustAnnounce || [], interval: d.interval == null ? '' : String(d.interval),
            longMax: d.longMax == null ? '' : String(d.longMax), longOver: d.longOver || '',
@@ -400,6 +432,19 @@ function build(){
       </div></div>`;
   }).join('');
 
+  if(!st.hk || typeof st.hk !== 'object') st.hk = {};
+  const hpc = (hp && hp.comment) || '';
+  $('hkRef').innerHTML = hpc ? `<details style="margin:8px 0"><summary class="hint" style="cursor:pointer">今の公式HPの「本人から一言」を見る（コピーして使ってOK）</summary>
+    <div style="white-space:pre-wrap;font-size:13px;background:var(--pink-bg);border-radius:10px;padding:8px 10px;max-height:200px;overflow:auto;margin-top:4px">${esc(hpc)}</div></details>` : '';
+  const ta = (k, ph, rows) => `<textarea id="hk_${k}" rows="${rows}" maxlength="1500" placeholder="${esc(ph)}" oninput="hkSet('${k}',this.value)">${esc(st.hk[k] || '')}</textarea>`;
+  $('hkFields').innerHTML = HK.map(x => `<div id="hkb_${x.k}" style="margin-top:14px">
+      <label class="f" style="margin-top:0">${esc(x.t)}${x.req ? ' <span style="color:var(--error)">＊</span>' : ''}</label>
+      <div class="hint" style="white-space:pre-line">${esc(x.hint)}</div>
+      ${x.areas ? x.areas.map(([k, l]) => `<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="white-space:nowrap;font-weight:700;font-size:14px">${esc(l)}</span>
+        <input type="text" id="hk_${k}" maxlength="200" style="flex:1;min-width:0" placeholder="なければ空欄" value="${esc(st.hk[k] || '')}" oninput="hkSet('${k}',this.value)"></div>`).join('') : ta(x.k, '', x.req ? 4 : 3)}
+    </div>`).join('');
+  hkPrev();
+
   $('opts').innerHTML = OPTS.map(([k], i) => `<div class="opt" id="opt${i}">
       <div class="top"><div class="nm">${esc(k)}</div>
         <div class="seg">${choicesOf(k).map(v => `<input type="radio" name="o${i}" id="o${i}${v}" value="${v}" ${st.options[k] === v ? 'checked' : ''} onchange="setOpt(${i},'${v}')"><label for="o${i}${v}">${v}</label>`).join('')}</div></div>
@@ -428,6 +473,8 @@ function build(){
   }).join('');
   pqCount();
 }
+function hkSet(k, v){ st.hk[k] = v; const b = $('hkb_' + k); if(b) b.classList.remove('miss'); hkPrev(); saveDraft(); }
+function hkPrev(){ const t = hkText(st.hk); $('hkPrev').textContent = t || '（まだ何も書いていません）'; }
 function setIntro(k, v){ st.intro[k].want = v; $('ib_' + k).style.display = v === 'change' ? '' : 'none'; $('in_' + k).classList.remove('miss'); saveDraft(); }
 function longOverShow(){ $('longOverBox').style.display = (st.longMax && st.longMax !== '0') ? '' : 'none'; }
 function renderPopts(){
@@ -471,32 +518,27 @@ function nextStep(){
   if(cur === STEPS){ submit(); return; }
   go(cur + 1);
 }
+// 12/4 店長：書かないと進めないのは「💬 女の子からの一言」の ＊ だけ。ほかは直さなくても（空いていても）進める
+//   （書いたのに形がちがうときだけ止める：年齢・Pサイズの数字、「変えたい」なのに希望が空、Cなのに自由回答が空）
 function check(n){
   if(n === 1){
-    { const r = checkProfileForm(); if(r) return r; }
+    const num = (v, lo, hi) => /^\d+$/.test(String(v || '')) && Number(v) >= lo && Number(v) <= hi;
+    if(st.profile.age && !num(st.profile.age, 18, 60)) return { msg: '年齢を数字で入れてください（例：22）', el: $('pf_age') };
+    if(st.profile.psize && !num(st.profile.psize, 5, 35)) return { msg: 'Pサイズを数字で入れてください（例：15）', el: $('pf_psize') };
     for(const x of INTRO){
       const s = st.intro[x.k];
-      if(!s.want) return { msg: x.title.replace(/^\S+\s/, '') + '：「このままでOK」か「変えたい」を選んでください', el: $('in_' + x.k) };
-      if(s.want === 'change' && !(s.text || '').trim()) return { msg: x.title.replace(/^\S+\s/, '') + '：希望を書いてください', el: $('in_' + x.k) };
+      if(s.want === 'change' && !(s.text || '').trim()) return { msg: x.title.replace(/^\S+\s/, '') + '：希望を書いてください（今のままでよければ「このままでOK」）', el: $('in_' + x.k) };
     }
   }
   if(n === 2){
-    for(let i = 0; i < OPTS.length; i++){
-      const k = OPTS[i][0];
-      if(!st.options[k]) return { msg: '「' + k + '」の ' + choicesOf(k).join('') + ' を選んでください', el: $('opt' + i) };
-    }
-  }
-  if(n === 3){
-    if($('announceNew').value.trim()) addAnnounce();
-    if(!st.announce.length) return { msg: '「受付時お客様に必ず確認・案内してほしいこと」を書いて「足す」を押してください（なければ「なし」）', el: $('announceNew') };
-    if(st.interval === '') return { msg: '「予約と予約の間（インターバル）」を選んでください', el: $('interval') };
-    if(st.longMax === '') return { msg: '「長いコースは何分まで受けられますか？」を選んでください', el: $('longMax') };
-    if(st.longMax !== '0' && !st.longOver) return { msg: 'それより長いコースは「確認してから」か「受けない」かを選んでください', el: $('longOverBox') };
-    if(!st.notes.trim()) return { msg: '「電話受付外でのご要望」を書いてください（なければ「なし」）', el: $('notes') };
+    for(const x of HK) if(x.req && !String(st.hk[x.k] || '').trim()) return { msg: '「' + x.t + '」を書いてください', el: $('hkb_' + x.k) };
   }
   if(n === 4){
-    const q = PQ_QUESTIONS.find(x => !pqDone(x.n));
-    if(q) return { msg: 'Q' + q.n + ' がまだです' + (st.pq[q.n] && st.pq[q.n].choice === 'C' ? '（Cを選んだら、自由回答に書いてください）' : ''), el: $('pq' + q.n) };
+    if($('announceNew').value.trim()) addAnnounce();
+  }
+  if(n === 5){
+    const q = PQ_QUESTIONS.find(x => st.pq[x.n] && st.pq[x.n].choice === 'C' && !(st.pq[x.n].text || '').trim());
+    if(q) return { msg: 'Q' + q.n + '：Cを選んだら、自由回答に書いてください', el: $('pq' + q.n) };
   }
   return null;
 }
@@ -509,8 +551,9 @@ function payload(){
   return {
     form: 'existing-confirm-v2',
     profile: st.profile, options, optMemo, optMeaning: OPT_CHOICES,
-    introChange: { self: { want: st.intro.self.want, text: st.intro.self.want === 'change' ? st.intro.self.text.trim() : '' },
-                   mgr:  { want: st.intro.mgr.want,  text: st.intro.mgr.want  === 'change' ? st.intro.mgr.text.trim()  : '' } },
+    introChange: { self: { want: st.intro.self.want || 'keep', text: st.intro.self.want === 'change' ? st.intro.self.text.trim() : '' },
+                   mgr:  { want: st.intro.mgr.want || 'keep', text: st.intro.mgr.want  === 'change' ? st.intro.mgr.text.trim()  : '' } },
+    hitokoto: Object.assign({}, ...HK.flatMap(x => x.areas ? x.areas.map(([k]) => k) : [x.k]).map(k => ({ [k]: String(st.hk[k] || '').trim() })), { text: hkText(st.hk) }),   // 💬 女の子からの一言（12/4 新しい形）
     mustAnnounce: st.announce.map(s => s.trim()).filter(Boolean),
     personalOptions: st.popts.map(p => ({ name: (p.name || '').trim(), price: (p.price || '').trim() })).filter(p => p.name),
     interval: st.interval === '' ? null : Number(st.interval),
@@ -527,6 +570,7 @@ function summaryText(){
   const lines = ['【プロフィール】'];
   FIELDS.forEach(([k, l]) => lines.push(l.replace(/（.*$/, '') + '：' + (p.profile[k] || '') + (k === 'psize' && (p.profile.psizeNote || '').trim() ? '（特徴：' + p.profile.psizeNote.trim() + '）' : '')));
   INTRO.forEach(x => { const s = p.introChange[x.k]; lines.push('', '【' + x.title.replace(/^\S+\s/, '') + '】', s.want === 'change' ? '変えたい：' + s.text : 'このままでOK'); });
+  lines.push('', '【💬 女の子からの一言】', p.hitokoto.text || '（なし）');
   lines.push('', '【オプション】');
   OPTS.forEach(([k]) => lines.push(k + '：' + p.options[k] + (OPT_CHOICES[k] && OPT_CHOICES[k][p.options[k]] ? '（' + OPT_CHOICES[k][p.options[k]] + '）' : '') + (p.optMemo[k] ? '　' + p.optMemo[k] : '')));
   lines.push('', '【個人オプション】', ...(p.personalOptions.length ? p.personalOptions.map(o => '・' + o.name + (o.price ? '　' + o.price : '')) : ['（なし）']));
