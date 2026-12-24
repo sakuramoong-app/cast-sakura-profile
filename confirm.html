@@ -435,7 +435,7 @@ function build(){
       <div id="ib_${x.k}" style="display:${s.want === 'change' ? '' : 'none'};margin-top:6px">
         <div class="hint">${x.ask}</div>
         <textarea maxlength="2000" placeholder="${esc(x.ph)}" oninput="st.intro['${x.k}'].text=this.value;saveDraft()">${esc(s.text || '')}</textarea>
-        ${x.k === 'self' ? `<div id="ioth">${introOthersHtml()}</div>` : ''}
+        <div id="ioth_${x.k}">${introOthersHtml(x.k)}</div>
       </div></div>`;
   }).join('');
 
@@ -493,34 +493,40 @@ const HK_EXAMPLE = {
 function hkExample(){ const el = $('hkExample'); if(el) el.textContent = hkText(HK_EXAMPLE); }
 function hkPrev(){ hkExample(); const t = hkText(st.hk); $('hkPrev').textContent = t || '（まだ何も書いていません）'; }
 function setIntro(k, v){ st.intro[k].want = v; $('ib_' + k).style.display = v === 'change' ? '' : 'none'; $('in_' + k).classList.remove('miss'); saveDraft(); }
-// 🏪 12/24 店長：お店が2つ以上の子は、ほかのお店の自己紹介文も自分で変えるか選ぶ
-//   others：'shop'＝1つめのお店だけ（ほかのお店はお店で直す）／'self'＝ほかのお店も自分で書く（stores：{お店の名前: 文}）
+// 🏪 12/24 店長：お店が2つ以上の子は、ほかのお店の分も自分で変えるか選ぶ（自己紹介文＝文そのもの／店長から一言＝変えてほしいところの希望）
+//   others：'shop'＝1つめのお店だけ（ほかのお店はお店で直す）／'self'＝ほかのお店の分も自分で書く（stores：{お店の名前: 文}）
+const OTH_T = {
+  self: { q: os => `ほかのお店（${os}）の自己紹介文も、自分で変えますか？`, yes: 'ほかのお店も自分で書く', lbl: o => `🏪 ${o}の自己紹介文`, hint: f => `上の文は「${f}」の分です。お店ごとに書いてください。`, need: o => o + 'の自己紹介文を書いてください', pick: 'ほかのお店の自己紹介文も自分で変えるか、選んでください' },
+  mgr:  { q: os => `ほかのお店（${os}）の店長から一言にも、変えてほしいところはありますか？`, yes: 'ほかのお店にも希望を書く', lbl: o => `🏪 ${o}の店長から一言への希望`, hint: f => `上の希望は「${f}」の分です。お店ごとに書いてください。`, need: o => o + 'の店長から一言への希望を書いてください', pick: 'ほかのお店の店長から一言にも希望があるか、選んでください' },
+};
 function introOthers(){ return (info && info.stores || []).slice(1); }
-function introOthersHtml(){
+function introOthersHtml(k){
+  k = k || 'self';
   const os = introOthers(); if(!os.length) return '';
-  const s = st.intro.self, first = (info.stores || [])[0] || '';
+  const s = st.intro[k], first = (info.stores || [])[0] || '', T = OTH_T[k];
   s.stores = s.stores || {};
   return `<div style="margin-top:10px;background:var(--pink-bg);border-radius:10px;padding:8px 10px">
-    <div style="font-size:14px;font-weight:700">ほかのお店（${esc(os.join('・'))}）の自己紹介文も、自分で変えますか？</div>
+    <div style="font-size:14px;font-weight:700">${esc(T.q(os.join('・')))}</div>
     <div class="seg" style="margin-top:6px;flex-wrap:wrap">
-      <input type="radio" name="ioth" id="ioth_s" ${s.others === 'shop' ? 'checked' : ''} onchange="setOthers('shop')"><label for="ioth_s" style="font-size:14px">${esc(first)}だけ（ほかはお店におまかせ）</label>
-      <input type="radio" name="ioth" id="ioth_m" ${s.others === 'self' ? 'checked' : ''} onchange="setOthers('self')"><label for="ioth_m" style="font-size:14px">ほかのお店も自分で書く</label>
+      <input type="radio" name="ioth_${k}" id="ioth_${k}_s" ${s.others === 'shop' ? 'checked' : ''} onchange="setOthers('${k}','shop')"><label for="ioth_${k}_s" style="font-size:14px">${esc(first)}だけ（ほかはお店におまかせ）</label>
+      <input type="radio" name="ioth_${k}" id="ioth_${k}_m" ${s.others === 'self' ? 'checked' : ''} onchange="setOthers('${k}','self')"><label for="ioth_${k}_m" style="font-size:14px">${T.yes}</label>
     </div>
-    ${s.others === 'self' ? `<div class="hint" style="margin-top:6px">上の文は「${esc(first)}」の分です。お店ごとに書いてください。</div>` + os.map((o, i) => `<div id="iost_${i}" style="margin-top:8px">
-        <label class="f" style="margin-top:0;font-size:14px">🏪 ${esc(o)}の自己紹介文</label>
-        <textarea maxlength="2000" oninput="st.intro.self.stores[introOthers()[${i}]]=this.value;saveDraft()">${esc(s.stores[o] || '')}</textarea>
-        <a href="javascript:void(0)" class="hint" onclick="copyOther(${i})">↑ 上の文（${esc(first)}）をコピーして直す</a></div>`).join('') : ''}
+    ${s.others === 'self' ? `<div class="hint" style="margin-top:6px">${esc(T.hint(first))}</div>` + os.map((o, i) => `<div id="iost_${k}_${i}" style="margin-top:8px">
+        <label class="f" style="margin-top:0;font-size:14px">${esc(T.lbl(o))}</label>
+        <textarea maxlength="2000" oninput="st.intro['${k}'].stores[introOthers()[${i}]]=this.value;saveDraft()">${esc(s.stores[o] || '')}</textarea>
+        <a href="javascript:void(0)" class="hint" onclick="copyOther('${k}',${i})">↑ 上の${k === 'self' ? '文' : '希望'}（${esc(first)}）をコピーして直す</a></div>`).join('') : ''}
   </div>`;
 }
 // 送る形：お店が2つ以上で「変えたい」のときだけ others・stores をつける
-function selfOthersOut(){
-  const s = st.intro.self, os = introOthers(); if(s.want !== 'change' || !os.length || !s.others) return {};
+function othersOut(k){
+  const s = st.intro[k], os = introOthers(); if(s.want !== 'change' || !os.length || !s.others) return {};
   if(s.others !== 'self') return { others: 'shop', first: info.stores[0] };
   const stores = {}; os.forEach(o => { const t = String((s.stores || {})[o] || '').trim(); if(t) stores[o] = t; });
   return { others: 'self', first: info.stores[0], stores };
 }
-function setOthers(v){ st.intro.self.others = v; saveDraft(); $('ioth').innerHTML = introOthersHtml(); }
-function copyOther(i){ const o = introOthers()[i]; if(!o) return; st.intro.self.stores[o] = st.intro.self.text || ''; saveDraft(); $('ioth').innerHTML = introOthersHtml(); }
+const selfOthersOut = () => othersOut('self');
+function setOthers(k, v){ if(v === undefined){ v = k; k = 'self'; } st.intro[k].others = v; saveDraft(); $('ioth_' + k).innerHTML = introOthersHtml(k); }
+function copyOther(k, i){ if(i === undefined){ i = k; k = 'self'; } const o = introOthers()[i]; if(!o) return; st.intro[k].stores = st.intro[k].stores || {}; st.intro[k].stores[o] = st.intro[k].text || ''; saveDraft(); $('ioth_' + k).innerHTML = introOthersHtml(k); }
 function longOverShow(){ $('longOverBox').style.display = (st.longMax && st.longMax !== '0') ? '' : 'none'; }
 function renderPopts(){
   $('popts').innerHTML = st.popts.map((p, i) => `<div class="list-item">
@@ -573,9 +579,9 @@ function check(n){
     for(const x of INTRO){
       const s = st.intro[x.k];
       if(s.want === 'change' && !(s.text || '').trim()) return { msg: x.title.replace(/^\S+\s/, '') + '：希望を書いてください（今のままでよければ「このままでOK」）', el: $('in_' + x.k) };
-      if(x.k === 'self' && s.want === 'change' && introOthers().length){
-        if(!s.others) return { msg: 'ほかのお店の自己紹介文も自分で変えるか、選んでください', el: $('ioth') };
-        if(s.others === 'self'){ const i = introOthers().findIndex(o => !String((s.stores || {})[o] || '').trim()); if(i >= 0) return { msg: introOthers()[i] + 'の自己紹介文を書いてください', el: $('iost_' + i) }; }
+      if(s.want === 'change' && introOthers().length){
+        if(!s.others) return { msg: OTH_T[x.k].pick, el: $('ioth_' + x.k) };
+        if(s.others === 'self'){ const i = introOthers().findIndex(o => !String((s.stores || {})[o] || '').trim()); if(i >= 0) return { msg: OTH_T[x.k].need(introOthers()[i]), el: $('iost_' + x.k + '_' + i) }; }
       }
     }
   }
@@ -601,7 +607,7 @@ function payload(){
     form: 'existing-confirm-v2',
     profile: st.profile, options, optMemo, optMeaning: OPT_CHOICES,
     introChange: { self: Object.assign({ want: st.intro.self.want || 'keep', text: st.intro.self.want === 'change' ? st.intro.self.text.trim() : '' }, selfOthersOut()),
-                   mgr:  { want: st.intro.mgr.want || 'keep', text: st.intro.mgr.want  === 'change' ? st.intro.mgr.text.trim()  : '' } },
+                   mgr:  Object.assign({ want: st.intro.mgr.want || 'keep', text: st.intro.mgr.want  === 'change' ? st.intro.mgr.text.trim()  : '' }, othersOut('mgr')) },
     hitokoto: Object.assign({}, ...HK.flatMap(x => x.areas ? x.areas.map(([k]) => k) : [x.k]).map(k => ({ [k]: String(st.hk[k] || '').trim() })), { text: hkText(st.hk) }),   // 💬 女の子からの一言（12/4 新しい形）
     mustAnnounce: st.announce.map(s => s.trim()).filter(Boolean),
     personalOptions: st.popts.map(p => ({ name: (p.name || '').trim(), price: (p.price || '').trim() })).filter(p => p.name),
@@ -618,7 +624,7 @@ function summaryText(){
   const p = payload();
   const lines = ['【プロフィール】'];
   FIELDS.forEach(([k, l]) => lines.push(l.replace(/（.*$/, '') + '：' + (p.profile[k] || '') + (k === 'psize' && (p.profile.psizeNote || '').trim() ? '（特徴：' + p.profile.psizeNote.trim() + '）' : '')));
-  INTRO.forEach(x => { const s = p.introChange[x.k]; lines.push('', '【' + x.title.replace(/^\S+\s/, '') + '】', s.want === 'change' ? '変えたい：' + s.text : 'このままでOK'); if(x.k === 'self' && s.want === 'change' && s.others) lines.push(s.others === 'self' ? Object.entries(s.stores || {}).map(([o, t]) => '［' + o + '］' + t).join('\n') : '（ほかのお店はお店におまかせ）'); });
+  INTRO.forEach(x => { const s = p.introChange[x.k]; lines.push('', '【' + x.title.replace(/^\S+\s/, '') + '】', s.want === 'change' ? '変えたい：' + s.text : 'このままでOK'); if(s.want === 'change' && s.others) lines.push(s.others === 'self' ? Object.entries(s.stores || {}).map(([o, t]) => '［' + o + '］' + t).join('\n') : '（ほかのお店はお店におまかせ）'); });
   lines.push('', '【💬 女の子からの一言】', p.hitokoto.text || '（なし）');
   lines.push('', '【オプション】');
   OPTS.forEach(([k]) => lines.push(k + '：' + p.options[k] + (OPT_CHOICES[k] && OPT_CHOICES[k][p.options[k]] ? '（' + OPT_CHOICES[k][p.options[k]] + '）' : '') + (p.optMemo[k] ? '　' + p.optMemo[k] : '')));
